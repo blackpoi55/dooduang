@@ -12,12 +12,14 @@ export default function CardModal({
   topic,
   position,
   onClose,
+  onReverse,
 }: {
   card: TarotCard | null;
   reversed: boolean;
   topic: Topic;
   position?: string;
   onClose: () => void;
+  onReverse?: () => void;
 }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -37,13 +39,13 @@ export default function CardModal({
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            className="glass gold-border relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-3xl p-5 scrollbar-thin sm:rounded-3xl sm:p-8"
+            className="glass gold-border relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl p-5 scrollbar-thin sm:rounded-3xl sm:p-8"
             initial={{ y: 60, scale: 0.96 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 60, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 220, damping: 24 }}
           >
-            <button onClick={onClose} className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-gold-300/30 text-gold-200 hover:bg-gold-300/10" aria-label="ปิด">
+            <button onClick={onClose} className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-gold-300/30 text-gold-200 hover:bg-gold-300/10" aria-label="ปิด">
               ✕
             </button>
             <div className="grid gap-6 sm:grid-cols-[230px_1fr]">
@@ -52,6 +54,11 @@ export default function CardModal({
                   <CardFace card={card} className="h-auto w-full" />
                   <div className="holo" />
                 </div>
+                {onReverse && (
+                  <button type="button" onClick={onReverse} className="btn-gold mt-4 w-full rounded-full py-3 text-sm">
+                    {reversed ? "ดูความหมายหัวตั้ง ⟰" : "ดูความหมายกลับหัว ⟲"}
+                  </button>
+                )}
                 <div className="mt-4 space-y-1 text-center text-xs text-violet-200/60">
                   <div>ธาตุ{card.element}{card.suit ? ` · ชุด${SUIT_INFO[card.suit].th}` : " · ไพ่ชุดใหญ่"}</div>
                   <div>โหราศาสตร์: {card.astrology}</div>

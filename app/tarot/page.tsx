@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import TarotReader from "@/components/tarot/TarotReader";
 
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TarotPage() {
-  return <TarotReader />;
+  return <Suspense fallback={<p className="text-center">กำลังเตรียมสำรับ…</p>}><TarotReader /></Suspense>;
 }

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Cinzel_Decorative, Charm, Noto_Serif_Thai } from "next/font/google";
 import Starfield from "@/components/fx/Starfield";
-import CursorTrail from "@/components/fx/CursorTrail";
 import SiteHeader from "@/components/SiteHeader";
 import PwaManager from "@/components/PwaManager";
 import "./globals.css";
@@ -23,10 +22,9 @@ export const viewport: Viewport = { themeColor: "#05020f", viewportFit: "cover" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${cinzel.variable} ${cinzelDeco.variable} ${charm.variable} ${notoThai.variable} h-full antialiased`}>
+    <html lang="th" data-scroll-behavior="smooth" className={`${cinzel.variable} ${cinzelDeco.variable} ${charm.variable} ${notoThai.variable} h-full antialiased`}>
       <body className="relative flex min-h-full flex-col">
         <Starfield />
-        <CursorTrail />
         <PwaManager />
         <SiteHeader />
         <main className="flex flex-1 flex-col">{children}</main>

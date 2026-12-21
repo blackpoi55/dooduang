@@ -34,7 +34,7 @@ export default function PickStage({
   };
 
   const N = deck.length;
-  const arc = width >= 640;
+  const arc = width >= 640 && typeof window !== 'undefined' && !window.matchMedia("(pointer: coarse)").matches;
   // arc geometry
   const cw = Math.max(46, Math.min(86, width / 13));
   const ch = (cw * 5) / 3;
@@ -43,8 +43,8 @@ export default function PickStage({
   const depth = R * (1 - Math.cos((span * Math.PI) / 180));
   // mobile wrap geometry
   const mw = 46;
-  const step = 17;
-  const perRow = Math.max(8, Math.floor((width - mw) / step) + 1);
+  const step = 44;
+  const perRow = Math.max(1, Math.floor((width - mw) / step) + 1);
   const rows = Math.ceil(N / perRow);
   const rowH = 58;
 
@@ -136,7 +136,7 @@ export default function PickStage({
                   type="button"
                   key={i}
                   onClick={() => pick(i)}
-                  className="absolute left-0 top-0"
+                  className="absolute left-0 top-0 disabled:pointer-events-none"
                   style={{ width: mw, height: (mw * 5) / 3, zIndex: i }}
                   initial={{ opacity: 0, y: 0, x: 0 }}
                   animate={{

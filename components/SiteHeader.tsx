@@ -6,50 +6,36 @@ import { useSyncExternalStore } from "react";
 import { getMuted, setMuted, subscribeMuted } from "@/lib/sound";
 
 const NAV = [
-  { href: "/", label: "หน้าแรก" },
-  { href: "/tarot", label: "ดูดวงไพ่ทาโรต์" },
-  { href: "/tarot/cards", label: "คลังความหมายไพ่" },
+  ["/", "หน้าแรก", "หน้าแรก"],
+  ["/tarot", "ดูดวงไพ่ทาโรต์", "ดูดวง"],
+  ["/tarot/cards", "คลังความหมายไพ่", "คลังไพ่"],
 ];
 
 export default function SiteHeader() {
   const path = usePathname();
   const muted = useSyncExternalStore(subscribeMuted, getMuted, () => false);
-
   return (
-    <header className="relative z-40 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4">
-      <Link href="/" className="group flex items-center gap-2">
-        <span className="relative grid h-9 w-9 place-items-center rounded-full border border-gold-300/50 text-gold-200 shadow-[0_0_18px_rgba(217,164,65,.4)] transition group-hover:rotate-180 duration-700">
-          ☾
-        </span>
-        <span className="font-charm text-2xl text-gold glow-text">ดูดวง</span>
-      </Link>
-      <nav className="flex items-center gap-1 text-sm">
-        {NAV.map((n) => {
-          const active = n.href === "/" ? path === "/" : path === n.href;
-          return (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`hidden rounded-full px-3 py-1.5 transition sm:block ${active ? "bg-gold-300/15 text-gold-200" : "text-violet-100/70 hover:text-gold-200"}`}
-            >
-              {n.label}
-            </Link>
-          );
-        })}
-        <Link href="/tarot" className="rounded-full px-3 py-1.5 text-gold-200 sm:hidden">
-          ไพ่ทาโรต์
+    <header className="mast">
+      <div>
+        <Link href="/" className="brand font-charm">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="currentColor" aria-hidden>
+            <path d="M25 4A20 20 0 1 0 44 30 18 18 0 0 1 25 4ZM18 8A20 20 0 0 0 40 35 18 18 0 0 1 18 8Z" fillRule="evenodd"/>
+            <path d="m31 6 2.3 9L42 18l-8.7 2.5L31 30l-2.6-9.5L20 18l8.4-3ZM41 3l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+          </svg>ดูดวง
         </Link>
-        <button
-          onClick={() => {
-            setMuted(!muted);
-          }}
-          className="ml-1 grid h-8 w-8 place-items-center rounded-full border border-violet-300/20 text-violet-100/70 hover:text-gold-200"
-          aria-label={muted ? "เปิดเสียง" : "ปิดเสียง"}
-          title={muted ? "เปิดเสียง" : "ปิดเสียง"}
-        >
-          {muted ? "🔇" : "🔔"}
+        <nav>{NAV.map(([url, label, short]) => (
+          <Link key={url} href={url} aria-current={path === url ? "page" : undefined}>
+            <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
+          </Link>
+        ))}</nav>
+        <button onClick={() => setMuted(!muted)} aria-label={muted ? "เปิดเสียง" : "ปิดเสียง"}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M3 9h4l5-5v16l-5-5H3Z" />
+            <path d={muted ? "m16 9 6 6m0-6-6 6" : "M16 8q4 4 0 8M19 5q7 7 0 14"}/>
+          </svg>
+          <span className="hidden sm:inline">{muted ? "เสียงปิด" : "เสียงเปิด"}</span>
         </button>
-      </nav>
+      </div>
     </header>
   );
 }

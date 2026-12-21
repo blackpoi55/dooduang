@@ -1,5 +1,7 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import TopicIcon from "../TopicIcon";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { TOPICS, type DeckEntry } from "@/lib/tarot";
@@ -36,8 +38,14 @@ const fade = {
 };
 
 export default function TarotReader() {
-  const [step, setStep] = useState<Step>("topic");
-  const [topic, setTopic] = useState<Topic>("general");
+  const query = useSearchParams();
+  const initialTopic = TOPICS.find((t) => t.key === query.get("topic"))?.key;
+  return <Reading key={initialTopic ?? "start"} initialTopic={initialTopic} />;
+}
+
+function Reading({ initialTopic }: { initialTopic?: Topic }) {
+  const [step, setStep] = useState<Step>(initialTopic ? "spread" : "topic");
+  const [topic, setTopic] = useState<Topic>(initialTopic ?? "general");
   const [spread, setSpread] = useState<Spread>(SPREADS[2]);
   const [question, setQuestion] = useState("");
   const [useReversed, setUseReversed] = useState(true);
@@ -62,7 +70,7 @@ export default function TarotReader() {
   const availableSpreads = SPREADS.filter((s) => !s.topics || s.topics.includes(topic));
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-6">
+    <div className="reading-page mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
       {/* stepper */}
       <ol className="mx-auto mb-10 flex max-w-3xl items-center justify-between gap-1">
         {STEPS.map((s, i) => {
@@ -115,7 +123,7 @@ export default function TarotReader() {
                   className="glass gold-border group relative w-[calc(50%-8px)] overflow-hidden rounded-3xl px-4 py-7 sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)]"
                 >
                   <div className="absolute inset-0 bg-gradient-to-b from-gold-300/0 to-gold-300/0 transition group-hover:from-gold-300/10" />
-                  <div className="relative text-4xl text-gold-200 drop-shadow-[0_0_12px_rgba(250,220,140,.6)] transition group-hover:scale-125">{t.icon}</div>
+                  <div className="relative text-4xl text-gold-200 drop-shadow-[0_0_12px_rgba(250,220,140,.6)] transition group-hover:scale-125"><span className="flex justify-center"><TopicIcon topic={t.key} /></span></div>
                   <div className="relative mt-3 font-charm text-3xl text-violet-50">{t.label}</div>
                   <div className="relative mt-1 text-xs text-violet-200/55">{t.desc}</div>
                 </motion.button>
@@ -126,7 +134,7 @@ export default function TarotReader() {
 
         {step === "spread" && (
           <motion.section key="spread" {...fade} className="text-center">
-            <p className="font-cinzel text-xs tracking-[0.4em] text-gold-300/70">STEP II</p>
+            <p className="font-cinzel text-xs tracking-[0.4em] text-gold-300/70">STEP II · {TOPICS.find((t) => t.key === topic)?.label}</p>
             <h1 className="mt-2 font-charm text-5xl text-gold glow-text sm:text-6xl">เลือกรูปแบบการวางไพ่</h1>
             <p className="mt-3 text-violet-200/65">ยิ่งไพ่มาก คำทำนายยิ่งละเอียด</p>
             <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">

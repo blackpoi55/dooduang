@@ -68,7 +68,7 @@ export default function ShuffleStage({
             onPointerLeave={stopHold}
             onPointerCancel={stopHold}
             onContextMenu={(e) => e.preventDefault()}
-            className="relative mt-10 h-[300px] w-[300px] touch-none select-none sm:h-[340px] sm:w-[420px]"
+            className="relative mt-10 h-[300px] w-[300px] max-w-full touch-none select-none sm:h-[340px] sm:w-[420px]"
             aria-label="กดค้างเพื่อสับไพ่"
           >
             <div className="card-aura !inset-[10%]" />
@@ -119,7 +119,7 @@ export default function ShuffleStage({
           <p className="mt-3 max-w-lg text-center text-violet-200/70">
             ตามตำรา ให้ใช้<b className="text-gold-200">มือซ้าย</b> (มือที่ใกล้หัวใจ) แบ่งไพ่ออกเป็นสามกอง แล้วเลือกกองที่รู้สึกถูกเรียกหา
           </p>
-          <div className="mt-12 flex items-end justify-center gap-6 sm:gap-12">
+          <div className="mt-12 flex items-end justify-center gap-3 sm:gap-12">
             {[0, 1, 2].map((p) => {
               const isChosen = chosenPile === p;
               const away = phase === "cutting" && !isChosen;

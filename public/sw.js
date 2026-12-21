@@ -1,11 +1,16 @@
 /* ดูดวง service worker — offline support */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `dd-static-${VERSION}`;
 const PAGE_CACHE = `dd-pages-${VERSION}`;
 const RUNTIME_CACHE = `dd-runtime-${VERSION}`;
 
 const PAGES = ["/", "/tarot", "/tarot/cards"];
-const EXTRA = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icon.svg", "/apple-icon.png"];
+const DECK = ["major", "wands", "cups", "swords", "pentacles"].flatMap((suit) =>
+  Array.from({ length: suit === "major" ? 22 : 14 }, (_, i) =>
+    `/cards/${suit}-${String(i + (suit === "major" ? 0 : 1)).padStart(2, "0")}.webp`
+  )
+);
+const EXTRA = [...DECK, "/cards/back.webp", "/velvet.webp", "/hero-0.webp", "/hero-1.webp", "/hero-2.webp", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icon.svg", "/apple-icon.png"];
 
 /** Pull every /_next/static asset referenced by a page or stylesheet so the app works offline right after install. */
 async function collectAssets(text) {
@@ -63,7 +68,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Immutable build assets: cache first
-  if (url.pathname.startsWith("/_next/static/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.endsWith(".webp")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
