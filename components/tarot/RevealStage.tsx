@@ -11,6 +11,8 @@ import type { Suit, Topic } from "@/lib/tarot/types";
 import { hydrate, synthesize, yesNoVerdict, VERDICT_TEXT } from "@/lib/tarot/reading";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { playChime, playSwish } from "@/lib/sound";
+import ShareImage from "../ui/ShareImage";
+import { tarotImage } from "@/lib/share/images";
 
 export default function RevealStage({
   entries,
@@ -292,6 +294,25 @@ export default function RevealStage({
           <button type="button" onClick={copyText} className="btn-ghost rounded-full px-6 py-3">
             {copied ? "คัดลอกแล้ว ✓" : "คัดลอกผลทำนาย"}
           </button>
+          <ShareImage
+            fileName="dooduang-tarot"
+            text={`ผลดูดวงไพ่ทาโรต์ของฉัน: ${synth.headline}`}
+            build={() =>
+              tarotImage({
+                spreadName: spread.name,
+                topicLabel: topicInfo.label,
+                question,
+                cards: drawn.map((d, i) => ({
+                  id: d.card.id,
+                  nameTh: d.card.nameTh,
+                  reversed: d.reversed,
+                  label: spread.count > 1 ? positions[i].label : "ไพ่ของคุณ",
+                })),
+                headline: synth.headline,
+                point: synth.points[0],
+              })
+            }
+          />
         </div>
       )}
 

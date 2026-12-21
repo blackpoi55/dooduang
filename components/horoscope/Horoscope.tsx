@@ -19,6 +19,8 @@ import PageHeader, { Panel, Stars } from "../ui/PageHeader";
 import MoonPhase from "../ui/MoonPhase";
 import BirthFields from "../ui/BirthForm";
 import { playChime } from "@/lib/sound";
+import ShareImage from "../ui/ShareImage";
+import { horoscopeImage } from "@/lib/share/images";
 
 const glyph = (s: string) => s + "\uFE0E";
 const HOUSE_NAME = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ", "มรณะ", "ศุภะ", "กัมมะ", "ลาภะ", "วินาศ"];
@@ -198,7 +200,7 @@ export default function Horoscope() {
 
       <AnimatePresence mode="wait">
         {sign !== null && sky && day && (
-          <Reading key={`${sign}-${zodiac}-${day.d}`} sign={sign} sky={sky} />
+          <Reading key={`${sign}-${zodiac}-${day.d}`} sign={sign} sky={sky} dateText={`${WEEKDAY_TH[sky.weekday]}ที่ ${thaiDate(day.y, day.m, day.d)}`} />
         )}
       </AnimatePresence>
       {sign === null && today && (
@@ -211,7 +213,9 @@ export default function Horoscope() {
 function Reading({
   sign,
   sky,
+  dateText,
 }: {
+  dateText: string;
   sign: number;
   sky: { sun: number; moon: number; weekday: number; ingress: { to: number; at: Date } | null };
 }) {
@@ -265,6 +269,28 @@ function Reading({
           ))}
         </div>
         <p className="mt-5 rounded-2xl bg-gold-300/10 px-4 py-3 text-center text-gold-50">✦ คำแนะนำ: {t.advice}</p>
+        <div className="mt-4 text-center">
+          <ShareImage
+            fileName={`horoscope-${s.key}`}
+            text={`ดวงวันนี้ของราศี${s.th}: ${t.title}`}
+            build={() =>
+              horoscopeImage({
+                signTh: s.th,
+                symbol: s.symbol,
+                dateText,
+                title: t.title,
+                score: t.score,
+                overall: t.overall,
+                sections: [
+                  ["ความรัก", t.love],
+                  ["การงาน", t.career],
+                  ["การเงิน", t.finance],
+                ],
+                lucky: `เลขนำโชค ${lucky.join(" · ")}   สีประจำราศี ${s.luckyColors.join(", ")}`,
+              })
+            }
+          />
+        </div>
         {nextHouse && (
           <p className="mt-3 text-center text-xs text-violet-200/60">
             หลังเวลา {formatBangkokTime(sky.ingress!.at)} ดวงจันทร์ย้ายเข้าเรือนที่ {nextHouse} พลังของวันจะเปลี่ยนเป็น “{MOON_HOUSES[nextHouse - 1].title}”

@@ -19,6 +19,8 @@ import { useProfile, useToday } from "@/lib/useToday";
 import { playChime, playDrone } from "@/lib/sound";
 import PageHeader, { Panel } from "../ui/PageHeader";
 import BirthFields from "../ui/BirthForm";
+import ShareImage from "../ui/ShareImage";
+import { numerologyImage } from "@/lib/share/images";
 
 /** Reduction chain shown to the visitor, e.g. 1995 → 24 → 6 */
 function steps(n: number) {
@@ -254,6 +256,28 @@ function Result({ p, english, year }: { p: Profile; english: string; year: numbe
           </div>
         </Panel>
       </motion.div>
+      <div className="text-center">
+        <ShareImage
+          className="btn-gold rounded-full px-8 py-3"
+          fileName={`numerology-${lp}`}
+          text={`เลขเส้นทางชีวิตของฉันคือ ${lp} · ${L.title}`}
+          build={() => {
+            const si = thaksa.find((t) => t.name === "ศรี")!.planet;
+            const kala = thaksa.find((t) => t.name === "กาลกิณี")!.planet;
+            return numerologyImage({
+              number: lp,
+              master: [11, 22, 33].includes(lp),
+              title: L.title,
+              keywords: L.keywords,
+              nature: L.nature,
+              birthDay: bd.name,
+              power: bd.power,
+              goodColor: { name: si.color, hex: si.hex },
+              badColor: { name: kala.color, hex: kala.hex },
+            });
+          }}
+        />
+      </div>
     </motion.div>
   );
 }

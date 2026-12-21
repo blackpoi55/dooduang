@@ -12,6 +12,8 @@ import { useProfile } from "@/lib/useToday";
 import { playChime, playDrone } from "@/lib/sound";
 import PageHeader, { Panel } from "../ui/PageHeader";
 import BirthFields from "../ui/BirthForm";
+import ShareImage from "../ui/ShareImage";
+import { loveImage } from "@/lib/share/images";
 
 const glyph = (s: string) => s + "\uFE0E";
 
@@ -209,6 +211,28 @@ function Result({ a, b, zodiac }: { a: Person; b: Person; zodiac: Zodiac }) {
           </p>
         </Panel>
       </motion.div>
+      <div className="text-center">
+        <ShareImage
+          className="btn-gold rounded-full px-8 py-3"
+          fileName="dooduang-love"
+          text={`ดวงคู่รัก ${a.name} กับ ${b.name} เข้ากัน ${m.score}% · ${v.title}`}
+          build={() =>
+            loveImage({
+              nameA: a.name,
+              nameB: b.name,
+              score: m.score,
+              title: v.title,
+              text: v.text,
+              facts: [
+                ["ราศี", `${SIGNS[ca.sun].th} กับ ${SIGNS[cb.sun].th} · ${m.sunAspect.name}`],
+                ["ดวงจันทร์", `${SIGNS[ca.moon].th} กับ ${SIGNS[cb.moon].th} · ${m.moonAspect.name}`],
+                ["เลขเส้นทางชีวิต", `${ca.lifePath} กับ ${cb.lifePath}`],
+                ["ทักษา", `${b.name} อยู่ตำแหน่ง${m.thaksaAB.position}ของ ${a.name}`],
+              ],
+            })
+          }
+        />
+      </div>
     </motion.div>
   );
 }

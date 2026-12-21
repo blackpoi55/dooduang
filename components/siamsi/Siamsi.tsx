@@ -6,6 +6,8 @@ import { SIAMSI, type SiamsiLot } from "@/lib/siamsi/data";
 import { randInt } from "@/lib/tarot";
 import { playChime, playClack, playDrone } from "@/lib/sound";
 import PageHeader, { Panel } from "../ui/PageHeader";
+import ShareImage from "../ui/ShareImage";
+import { siamsiImage } from "@/lib/share/images";
 
 type Stage = "pray" | "shake" | "fall" | "toss" | "result";
 type Block = "flat" | "round";
@@ -209,10 +211,18 @@ export default function Siamsi() {
         {stage === "result" && lot && (
           <motion.div key="result" initial={{ opacity: 0, y: 30, rotateX: 25 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.7 }} className="mt-8">
             <Slip lot={SIAMSI[lot - 1]} question={question} />
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button onClick={reset} className="btn-gold rounded-full px-7 py-3">
                 เสี่ยงเรื่องใหม่
               </button>
+              <ShareImage
+                fileName={`siamsi-${lot}`}
+                text={`ฉันเสี่ยงเซียมซีได้ใบที่ ${thaiNum(lot)} (${SIAMSI[lot - 1].rank})`}
+                build={() => {
+                  const l = SIAMSI[lot - 1];
+                  return siamsiImage({ numberTh: thaiNum(l.number), rank: l.rank, poem: l.poem, summary: l.summary, fortune: l.fortune, love: l.love, question });
+                }}
+              />
             </div>
           </motion.div>
         )}

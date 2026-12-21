@@ -1,5 +1,5 @@
 /* ดูดวง service worker — offline support */
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `dd-static-${VERSION}`;
 const PAGE_CACHE = `dd-pages-${VERSION}`;
 const RUNTIME_CACHE = `dd-runtime-${VERSION}`;

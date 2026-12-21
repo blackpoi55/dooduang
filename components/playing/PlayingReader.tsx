@@ -7,6 +7,8 @@ import { P_SPREADS, P_TOPICS, shuffled, synthesizePlaying, type PSpread, type PT
 import { playChime, playSwish } from "@/lib/sound";
 import PageHeader, { Panel } from "../ui/PageHeader";
 import { PlayingCardBack, PlayingCardFace, SuitShape, suitColor } from "./PlayingCardSvg";
+import ShareImage from "../ui/ShareImage";
+import { playingImage } from "@/lib/share/images";
 
 type Stage = "setup" | "shuffle" | "pick" | "reveal";
 
@@ -257,7 +259,7 @@ function Reveal({
                 <div className="card-side">
                   <PlayingCardBack />
                 </div>
-                <div className="card-side front">
+                <div className="card-side front" data-pcard={c.id}>
                   <PlayingCardFace card={c} />
                 </div>
               </div>
@@ -338,10 +340,28 @@ function Reveal({
               </ul>
             )}
           </Panel>
-          <div className="text-center">
+          <div className="flex flex-wrap justify-center gap-3">
             <button onClick={onRestart} className="btn-gold rounded-full px-8 py-3">
               ดูดวงใหม่
             </button>
+            <ShareImage
+              fileName="dooduang-playing-cards"
+              text={`ผลดูดวงไพ่ป๊อกของฉัน: ${syn.headline}`}
+              build={() =>
+                playingImage({
+                  spreadName: spread.name,
+                  question,
+                  cards: cards.map((c, i) => ({
+                    svg: document.querySelector<SVGSVGElement>(`[data-pcard="${c.id}"] svg`)!,
+                    nameTh: c.nameTh,
+                    label: spread.positions[i].label,
+                  })),
+                  headline: syn.headline,
+                  yesNo: syn.yesNo,
+                  point: syn.points[0],
+                })
+              }
+            />
           </div>
         </motion.div>
       )}
