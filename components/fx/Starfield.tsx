@@ -9,7 +9,7 @@ interface Star {
   r: number;
   tw: number;
   sp: number;
-  hue: number;
+  color: string;
 }
 interface Shooting {
   x: number;
@@ -33,9 +33,12 @@ export default function Starfield() {
     const shooting: Shooting[] = [];
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const COLORS = ["hsl(45,90%,85%)", "hsl(260,90%,85%)", "hsl(200,90%,85%)", "#fff"];
+    let lastDraw = -1000;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -43,7 +46,7 @@ export default function Starfield() {
       canvas.style.width = w + "px";
       canvas.style.height = h + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.floor((w * h) / 2600);
+      const count = Math.min(Math.floor((w * h) / (finePointer ? 3200 : 4200)), finePointer ? 420 : 220);
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -51,7 +54,7 @@ export default function Starfield() {
         r: Math.random() * 1.3 + 0.2,
         tw: Math.random() * Math.PI * 2,
         sp: Math.random() * 0.02 + 0.005,
-        hue: [45, 260, 200, 0][Math.floor(Math.random() * 4)],
+        color: COLORS[Math.floor(Math.random() * 4)],
       }));
     };
     resize();
@@ -60,32 +63,41 @@ export default function Starfield() {
       mouse.tx = (e.clientX / w - 0.5) * 2;
       mouse.ty = (e.clientY / h - 0.5) * 2;
     };
-    window.addEventListener("pointermove", onMove);
+    if (finePointer) window.addEventListener("pointermove", onMove);
 
-    const loop = () => {
-      mouse.x += (mouse.tx - mouse.x) * 0.04;
-      mouse.y += (mouse.ty - mouse.y) * 0.04;
+    const loop = (now = 0) => {
+      // twinkling is slow, so ~30 fps is indistinguishable and halves the work
+      if (now - lastDraw < 30) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      lastDraw = now;
+      mouse.x += (mouse.tx - mouse.x) * 0.08;
+      mouse.y += (mouse.ty - mouse.y) * 0.08;
       ctx.clearRect(0, 0, w, h);
       for (const s of stars) {
-        s.tw += s.sp;
+        s.tw += s.sp * 2;
         const a = 0.35 + Math.sin(s.tw) * 0.35 + s.z * 0.3;
         const px = s.x - mouse.x * 18 * s.z;
         const py = s.y - mouse.y * 18 * s.z;
-        ctx.beginPath();
-        ctx.fillStyle = s.hue === 0 ? `rgba(255,255,255,${a})` : `hsla(${s.hue},90%,85%,${a})`;
-        ctx.arc(px, py, s.r * s.z + 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        if (s.r > 1.3 && a > 0.75) {
-          ctx.strokeStyle = `rgba(255,240,200,${(a - 0.75) * 1.6})`;
-          ctx.lineWidth = 0.6;
+        const r = s.r * s.z + 0.2;
+        ctx.globalAlpha = a > 1 ? 1 : a;
+        ctx.fillStyle = s.color;
+        if (r < 0.9) {
+          ctx.fillRect(px - r, py - r, r * 2, r * 2);
+        } else {
           ctx.beginPath();
-          ctx.moveTo(px - 5, py);
-          ctx.lineTo(px + 5, py);
-          ctx.moveTo(px, py - 5);
-          ctx.lineTo(px, py + 5);
-          ctx.stroke();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (s.r > 1.3 && a > 0.75) {
+          ctx.globalAlpha = Math.min(1, (a - 0.75) * 1.6);
+          ctx.fillStyle = "rgb(255,240,200)";
+          ctx.fillRect(px - 5, py - 0.3, 10, 0.6);
+          ctx.fillRect(px - 0.3, py - 5, 0.6, 10);
         }
       }
+      ctx.globalAlpha = 1;
       if (!reduce && Math.random() < 0.006 && shooting.length < 2) {
         shooting.push({ x: Math.random() * w * 0.8 + w * 0.2, y: Math.random() * h * 0.4, vx: -(6 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 1 });
       }
@@ -100,9 +112,9 @@ export default function Starfield() {
         ctx.moveTo(s.x, s.y);
         ctx.lineTo(s.x - s.vx * 14, s.y - s.vy * 14);
         ctx.stroke();
-        s.x += s.vx;
-        s.y += s.vy;
-        s.life -= 0.012;
+        s.x += s.vx * 2;
+        s.y += s.vy * 2;
+        s.life -= 0.024;
         if (s.life <= 0) shooting.splice(i, 1);
       }
       if (!reduce) raf = requestAnimationFrame(loop);

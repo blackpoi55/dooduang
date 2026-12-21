@@ -31,9 +31,9 @@ const SUGGEST: Record<Topic, string[]> = {
 };
 
 const fade = {
-  initial: { opacity: 0, y: 24, filter: "blur(6px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: { opacity: 0, y: -24, filter: "blur(6px)" },
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -24 },
   transition: { duration: 0.45 },
 };
 

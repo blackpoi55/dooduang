@@ -1,7 +1,16 @@
 import Link from "next/link";
 import HeroCards from "@/components/HeroCards";
 import TopicIcon from "@/components/TopicIcon";
+import FortuneIcon, { type FortuneKey } from "@/components/FortuneIcon";
 import { TOPICS } from "@/lib/tarot";
+
+const MORE: [FortuneKey, string, string, string][] = [
+  ["horoscope", "/horoscope", "ดวงรายวัน", "12 ราศี จากดาวจริงวันนี้"],
+  ["numerology", "/numerology", "เลขศาสตร์", "รหัสชีวิตจากวันเกิด"],
+  ["siamsi", "/siamsi", "เซียมซี", "เขย่าเสี่ยงทายขอคำตอบ"],
+  ["playing", "/playing-cards", "ไพ่ป๊อก", "ทำนายด้วยไพ่ 52 ใบ"],
+  ["love", "/love-match", "ดวงคู่รัก", "เทียบดวงสองคน"],
+];
 
 const steps = [
   ["ตั้งคำถาม", "เลือกเรื่องที่อยากรู้ แล้วตั้งคำถามให้ชัดเจน"],
@@ -38,6 +47,16 @@ export default function Home() {
               <TopicIcon topic={t.key} />
               <strong>{t.label}</strong>
               <span>{t.desc}</span>
+            </Link>
+          ))}
+        </div>
+        <h2>ศาสตร์การทำนายอื่น ๆ</h2>
+        <div className="topic-links more-links">
+          {MORE.map(([icon, href, label, desc]) => (
+            <Link key={href} href={href}>
+              <FortuneIcon name={icon} />
+              <strong>{label}</strong>
+              <span>{desc}</span>
             </Link>
           ))}
         </div>

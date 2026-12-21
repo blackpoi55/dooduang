@@ -2,18 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getMuted, setMuted, subscribeMuted } from "@/lib/sound";
 
 const NAV = [
-  ["/", "หน้าแรก", "หน้าแรก"],
-  ["/tarot", "ดูดวงไพ่ทาโรต์", "ดูดวง"],
-  ["/tarot/cards", "คลังความหมายไพ่", "คลังไพ่"],
+  ["/", "หน้าแรก"],
+  ["/tarot", "ไพ่ทาโรต์"],
+  ["/horoscope", "ดวงรายวัน"],
+  ["/numerology", "เลขศาสตร์"],
+  ["/siamsi", "เซียมซี"],
+  ["/playing-cards", "ไพ่ป๊อก"],
+  ["/love-match", "ดวงคู่รัก"],
 ];
 
 export default function SiteHeader() {
   const path = usePathname();
   const muted = useSyncExternalStore(subscribeMuted, getMuted, () => false);
+  const navRef = useRef<HTMLElement>(null);
+  // on narrow screens the nav scrolls sideways: keep the current page's link in view
+  useEffect(() => {
+    const nav = navRef.current;
+    const cur = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (nav && cur && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: cur.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2, behavior: "smooth" });
+    }
+  }, [path]);
   return (
     <header className="mast">
       <div>
@@ -23,9 +36,9 @@ export default function SiteHeader() {
             <path d="m31 6 2.3 9L42 18l-8.7 2.5L31 30l-2.6-9.5L20 18l8.4-3ZM41 3l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
           </svg>ดูดวง
         </Link>
-        <nav>{NAV.map(([url, label, short]) => (
-          <Link key={url} href={url} aria-current={path === url ? "page" : undefined}>
-            <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
+        <nav ref={navRef}>{NAV.map(([url, label]) => (
+          <Link key={url} href={url} aria-current={(url === "/" ? path === "/" : path.startsWith(url)) ? "page" : undefined}>
+            {label}
           </Link>
         ))}</nav>
         <button onClick={() => setMuted(!muted)} aria-label={muted ? "เปิดเสียง" : "ปิดเสียง"}>

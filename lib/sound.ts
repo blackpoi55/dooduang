@@ -94,3 +94,24 @@ export function playDrone(duration = 3) {
     o.stop(now + duration + 0.1);
   });
 }
+
+/** dry wooden click: sticks rattling in a เซียมซี cylinder, or a ไม้ปัวะ block landing */
+export function playClack(volume = 0.3, pitch = 1) {
+  const c = ac();
+  if (!c) return;
+  const now = c.currentTime;
+  const len = 0.05;
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = (900 + Math.random() * 700) * pitch;
+  f.Q.value = 4;
+  const g = c.createGain();
+  g.gain.setValueAtTime(volume, now);
+  src.connect(f).connect(g).connect(c.destination);
+  src.start(now);
+}

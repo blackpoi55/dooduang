@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "ดูดวง · ไพ่ทาโรต์ตามตำรา",
+    name: "ดูดวง · ไพ่ทาโรต์ ดวงรายวัน เซียมซี",
     short_name: "ดูดวง",
-    description: "ดูดวงไพ่ทาโรต์ (ไพ่ยิปซี) 78 ใบ ทำนายความรัก การงาน การเงิน สุขภาพ ตรงตามตำรา Rider-Waite ใช้ได้แม้ออฟไลน์",
+    description: "ดูดวงไพ่ทาโรต์ 78 ใบ ดวงรายวัน 12 ราศี เลขศาสตร์ เซียมซี ไพ่ป๊อก และดวงคู่รัก ทำนายตรงตามตำรา ใช้ได้แม้ออฟไลน์",
     lang: "th",
     dir: "ltr",
     start_url: "/",
@@ -22,18 +22,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      {
-        name: "ดูดวงไพ่ทาโรต์",
-        short_name: "ไพ่ทาโรต์",
-        url: "/tarot",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
-      },
-      {
-        name: "คลังความหมายไพ่ 78 ใบ",
-        short_name: "ความหมายไพ่",
-        url: "/tarot/cards",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
-      },
+      { name: "ดูดวงไพ่ทาโรต์", short_name: "ไพ่ทาโรต์", url: "/tarot", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "ดวงรายวัน 12 ราศี", short_name: "ดวงรายวัน", url: "/horoscope", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "เสี่ยงเซียมซี", short_name: "เซียมซี", url: "/siamsi", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "ดวงคู่รัก", short_name: "คู่รัก", url: "/love-match", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

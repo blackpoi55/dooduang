@@ -1,10 +1,10 @@
 /* ดูดวง service worker — offline support */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `dd-static-${VERSION}`;
 const PAGE_CACHE = `dd-pages-${VERSION}`;
 const RUNTIME_CACHE = `dd-runtime-${VERSION}`;
 
-const PAGES = ["/", "/tarot", "/tarot/cards"];
+const PAGES = ["/", "/tarot", "/tarot/cards", "/horoscope", "/numerology", "/siamsi", "/playing-cards", "/love-match"];
 const DECK = ["major", "wands", "cups", "swords", "pentacles"].flatMap((suit) =>
   Array.from({ length: suit === "major" ? 22 : 14 }, (_, i) =>
     `/cards/${suit}-${String(i + (suit === "major" ? 0 : 1)).padStart(2, "0")}.webp`

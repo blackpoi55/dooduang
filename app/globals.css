@@ -33,9 +33,8 @@ body {
 .nebula {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
   opacity: 0.21;
-  mix-blend-mode: screen;
+  will-change: transform;
   animation: drift 28s ease-in-out infinite alternate;
 }
 .nebula-a {
@@ -43,14 +42,14 @@ body {
   height: 60vw;
   left: -15vw;
   top: -20vw;
-  background: radial-gradient(circle, #5b21b6 0%, transparent 65%);
+  background: radial-gradient(circle, #5b21b6 0%, #5b21b666 30%, transparent 68%);
 }
 .nebula-b {
   width: 55vw;
   height: 55vw;
   right: -18vw;
   top: 25vh;
-  background: radial-gradient(circle, #9d174d 0%, transparent 65%);
+  background: radial-gradient(circle, #9d174d 0%, #9d174d66 30%, transparent 68%);
   animation-duration: 34s;
   opacity: 0.12;
 }
@@ -59,7 +58,7 @@ body {
   height: 50vw;
   left: 15vw;
   bottom: -30vw;
-  background: radial-gradient(circle, #1e40af 0%, transparent 65%);
+  background: radial-gradient(circle, #1e40af 0%, #1e40af66 30%, transparent 68%);
   animation-duration: 40s;
   opacity: 0.15;
 }
@@ -96,7 +95,6 @@ body {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.03) inset,
     0 20px 60px -20px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
 }
 .gold-border {
   position: relative;
@@ -186,15 +184,20 @@ body {
 .card-side.front {
   transform: rotateY(180deg);
 }
-.card-shadow {
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(139, 92, 246, 0.25));
+/* box-shadow instead of filter: drop-shadow, so moving and animated cards are not re-rasterized every frame.
+   In the components layer so Tailwind rounded-* utilities can still set the radius. */
+@layer components {
+  .card-shadow {
+    border-radius: 5% / 3%;
+    box-shadow: 0 10px 20px -2px rgba(0, 0, 0, 0.65), 0 0 12px rgba(139, 92, 246, 0.22);
+  }
 }
 .card-aura {
   position: absolute;
   inset: -18%;
   border-radius: 30%;
-  background: radial-gradient(circle, rgba(250, 220, 140, 0.55), rgba(139, 92, 246, 0.25) 45%, transparent 70%);
-  filter: blur(12px);
+  background: radial-gradient(circle, rgba(250, 220, 140, 0.5), rgba(139, 92, 246, 0.22) 42%, transparent 68%);
+  will-change: transform, opacity;
   animation: pulse 2.6s ease-in-out infinite;
   pointer-events: none;
 }
@@ -213,25 +216,30 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.holo::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(255, 240, 200, 0.25) 40%,
-    rgba(180, 140, 255, 0.2) 50%,
-    transparent 65%
+    transparent 38%,
+    rgba(255, 240, 200, 0.22) 46%,
+    rgba(180, 140, 255, 0.18) 51%,
+    transparent 59%
   );
-  background-size: 250% 250%;
-  mix-blend-mode: screen;
-  pointer-events: none;
+  will-change: transform;
   animation: holo 5s ease-in-out infinite;
 }
 @keyframes holo {
   0%,
   100% {
-    background-position: 100% 100%;
+    transform: translate(28%, 28%);
   }
   50% {
-    background-position: 0% 0%;
+    transform: translate(-28%, -28%);
   }
 }
 
@@ -462,4 +470,28 @@ main > .reading-page :is(h1,h2,h3).font-charm { font-family: var(--font-thai), s
   .mast nav { gap: 10px; font-size: 13px; }
   .brand svg { width: 25px; }
   .actions a { font-size: 14px; }
+}
+
+/* Seven fortune types in the header: a scrollable second row on narrower screens */
+.mast nav { gap: clamp(14px, 1.7vw, 34px); font-size: 15px; }
+.mast nav a { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 1100px) {
+  .mast > div { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }
+  .mast nav {
+    order: 3; width: 100%; overflow-x: auto; gap: 22px; scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .mast nav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 760px) {
+  .mast > div { height: auto; padding-top: 8px; }
+  .mast nav { gap: 18px; font-size: 14px; }
+  .mast nav a { padding: 10px 0 12px; }
+}
+
+/* Other fortune types on the home page */
+.more-links { grid-template-columns: repeat(5, 1fr); }
+.more-links a { text-align: center; }
+@media (max-width: 760px) {
+  .more-links { grid-template-columns: 1fr 1fr; }
 }
