@@ -587,7 +587,7 @@ export async function crystalImage(d: {
   toneLabel: string;
   color: string;
   /** live WebGL ball, or null when the device has no WebGL */
-  orb: HTMLCanvasElement | null;
+  orb: HTMLCanvasElement | HTMLImageElement | null;
   ring: SVGSVGElement;
   stand: SVGSVGElement;
 }) {

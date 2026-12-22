@@ -8,7 +8,7 @@ import { createOrb, type OrbRenderer, type OrbState } from "./orbShader";
 
 export interface StageHandle {
   /** what is on stage right now, for the share image */
-  capture(): { orb: HTMLCanvasElement | null; ring: SVGSVGElement; stand: SVGSVGElement };
+  capture(): { orb: HTMLCanvasElement | HTMLImageElement | null; ring: SVGSVGElement; stand: SVGSVGElement };
 }
 
 type Rgb = [number, number, number];
@@ -76,6 +76,8 @@ export default function CrystalStage({
   const stand = useRef<SVGSVGElement>(null);
   const goal = useRef<{ energy: number; answer: CrystalAnswer | null }>({ energy: 0, answer: null });
   const renderer = useRef<OrbRenderer | null>(null);
+  /** picture of the ball, used while WebGL is unavailable */
+  const still = useRef<HTMLImageElement | null>(null);
   const live = useRef<OrbState>({ t: 0, phase: 0, energy: 0, reveal: 0, flash: 0, color: VIOLET, mouse: [0, 0] });
 
   useEffect(() => {
@@ -84,9 +86,10 @@ export default function CrystalStage({
 
   useImperativeHandle(ref, () => ({
     capture() {
+      if (!renderer.current) return { orb: still.current?.naturalWidth ? still.current : null, ring: outer.current!, stand: stand.current! };
       let copy: HTMLCanvasElement | null = null;
       const src = orb.current;
-      if (renderer.current && src) {
+      if (src) {
         // the drawing buffer is only readable right after a draw
         renderer.current.draw(720, { ...live.current, flash: 0, energy: 0, reveal: 1 });
         copy = document.createElement("canvas");
@@ -104,14 +107,34 @@ export default function CrystalStage({
     const ctx = fx.getContext("2d")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(pointer: coarse)").matches;
-    const gl = createOrb(canvas);
-    renderer.current = gl;
-    root.dataset.gl = gl ? "on" : "off";
-    const lost = () => {
+    let quality = phone ? 0.8 : 1;
+    let crashes = 0;
+    const fallBack = () => {
       renderer.current = null;
       root.dataset.gl = "off";
+      if (!still.current) {
+        still.current = new Image();
+        still.current.src = "/crystal-orb.webp";
+      }
+    };
+    const build = () => {
+      renderer.current = createOrb(canvas, phone ? 10 : 14);
+      if (renderer.current) root.dataset.gl = "on";
+      else fallBack();
+    };
+    // Phones may take the graphics context away at any time. The browser then paints the canvas
+    // white, so data-gl="off" hides it and shows the CSS ball until the context comes back.
+    const lost = (e: Event) => {
+      fallBack();
+      if (document.visibilityState === "visible") {
+        crashes++;
+        quality = Math.max(0.5, quality * 0.6);
+      }
+      if (crashes < 3) e.preventDefault(); // asks the browser to restore it
     };
     canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", build);
+    build();
 
     const sprites = ["#ffd27a", "#b48cff", "#ff8fd0", "#8fd0ff"].map(glowSprite);
     const toneSprite = { yes: glowSprite("#ffd98a"), wait: glowSprite("#c9b6ff"), no: glowSprite("#ff9fb8") };
@@ -123,7 +146,6 @@ export default function CrystalStage({
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let quality = phone ? 0.8 : 1;
     let slow = 0;
     let frames = 0;
     let shown: CrystalAnswer | null = null;
@@ -243,10 +265,12 @@ export default function CrystalStage({
       s.mouse = [s.mouse[0] + (aim[0] - s.mouse[0]) * 0.07, s.mouse[1] + (aim[1] - s.mouse[1]) * 0.07];
 
       // keep it smooth on slow phones: lower the ball's resolution before dropping frames
-      if (busy && raw < 120) {
-        slow += raw;
-        if (++frames === 30) {
-          if (slow / 30 > 21 && quality > 0.4) quality *= 0.8;
+      if (raw < 1000) {
+        slow += busy ? raw : raw / 2;
+        if (++frames === 20) {
+          const mean = slow / 20;
+          if (mean > 45) quality = Math.max(0.35, quality * 0.6);
+          else if (mean > 21 && quality > 0.4) quality *= 0.8;
           slow = 0;
           frames = 0;
         }
@@ -287,8 +311,9 @@ export default function CrystalStage({
       io.disconnect();
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", build);
+      renderer.current?.dispose();
       renderer.current = null;
-      gl?.dispose();
     };
   }, []);
 
