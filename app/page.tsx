@@ -10,6 +10,7 @@ const MORE: [FortuneKey, string, string, string][] = [
   ["siamsi", "/siamsi", "เซียมซี", "เขย่าเสี่ยงทายขอคำตอบ"],
   ["playing", "/playing-cards", "ไพ่ป๊อก", "ทำนายด้วยไพ่ 52 ใบ"],
   ["love", "/love-match", "ดวงคู่รัก", "เทียบดวงสองคน"],
+  ["crystal", "/crystal-ball", "ลูกแก้ว", "ถามใช่หรือไม่ เล่นสนุก"],
 ];
 
 const steps = [

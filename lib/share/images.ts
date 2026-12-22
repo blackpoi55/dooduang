@@ -577,3 +577,106 @@ export async function numerologyImage(d: {
   footer(ctx, f);
   return canvas;
 }
+
+/* ---------- crystal ball ---------- */
+
+export async function crystalImage(d: {
+  question: string;
+  lines: string[];
+  detail: string;
+  toneLabel: string;
+  color: string;
+  /** live WebGL ball, or null when the device has no WebGL */
+  orb: HTMLCanvasElement | null;
+  ring: SVGSVGElement;
+  stand: SVGSVGElement;
+}) {
+  const { f, canvas, ctx } = await start(31);
+  const [ring, stand] = await Promise.all([svgToImage(d.ring, 1000, 1000), svgToImage(d.stand, 880, 540)]);
+  const cx = W / 2,
+    r = 248,
+    cy = 652;
+
+  const glow = (radius: number, alpha: string) => {
+    const g = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, radius);
+    g.addColorStop(0, d.color + alpha);
+    g.addColorStop(1, d.color + "00");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  };
+  glow(r * 2.1, "80");
+  // light rays
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 24; i++) {
+    const len = r * (i % 2 ? 1.75 : 2.05);
+    const g = ctx.createLinearGradient(r, 0, len, 0);
+    g.addColorStop(0, d.color + "66");
+    g.addColorStop(1, d.color + "00");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.9, -5);
+    ctx.lineTo(len, -20);
+    ctx.lineTo(len, 20);
+    ctx.lineTo(r * 0.9, 5);
+    ctx.fill();
+    ctx.rotate(Math.PI / 12);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 0.8;
+  const rr = r * 1.34;
+  ctx.drawImage(ring, cx - rr, cy - rr, rr * 2, rr * 2);
+  ctx.globalAlpha = 1;
+
+  if (d.orb) ctx.drawImage(d.orb, cx - r, cy - r, r * 2, r * 2);
+  else {
+    const g = ctx.createRadialGradient(cx, cy + r * 0.24, 0, cx, cy, r);
+    g.addColorStop(0, "#6d3fc4");
+    g.addColorStop(0.45, "#3a1a80");
+    g.addColorStop(1, "#0a0420");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // same geometry as the page: 440x270 units, the ball being 400 wide with its bottom at y = 88
+  const u = (r * 2) / 400;
+  ctx.drawImage(stand, cx - 220 * u, cy + r - 168 * u, 440 * u, 270 * u);
+
+  // title last, so the glow stays behind it
+  questionLine(ctx, f, d.question ? `“${d.question}”` : "", header(ctx, f, "CRYSTAL BALL", "ลูกแก้วพยากรณ์", 104) - 14);
+
+  // answer: one size for all lines, shrunk until the longest fits inside the ball
+  ctx.textAlign = "center";
+  let size = 70;
+  do {
+    size -= 2;
+    ctx.font = `700 ${size}px ${f.charm}`;
+  } while (size > 30 && Math.max(...d.lines.map((l) => ctx.measureText(l).width)) > r * 1.66);
+  const lineH = size * 1.5;
+  ctx.fillStyle = "#fffaf0";
+  for (const [color, blur] of [["#12042c", 10], [d.color, 26]] as const) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+    d.lines.forEach((l, i) => ctx.fillText(l, cx, cy + size * 0.42 + (i - (d.lines.length - 1) / 2) * lineH));
+  }
+  ctx.shadowBlur = 0;
+
+  // yes / wait / no pill, then the explanation
+  const top = cy + r + 134;
+  ctx.font = `600 31px ${f.thai}`;
+  const pw = ctx.measureText(d.toneLabel).width + 64;
+  roundRect(ctx, cx - pw / 2, top, pw, 52, 26);
+  ctx.fillStyle = "rgba(12,5,32,0.75)";
+  ctx.fill();
+  ctx.strokeStyle = d.color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = d.color;
+  ctx.fillText(d.toneLabel, cx, top + 37);
+  ctx.font = `400 30px ${f.thai}`;
+  ctx.fillStyle = "rgba(236,230,255,0.92)";
+  paragraph(ctx, d.detail, cx, top + 96, { maxW: 860, lineH: 42, maxLines: 2 });
+  footer(ctx, f);
+  return canvas;
+}

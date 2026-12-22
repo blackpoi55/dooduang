@@ -472,26 +472,113 @@ main > .reading-page :is(h1,h2,h3).font-charm { font-family: var(--font-thai), s
   .actions a { font-size: 14px; }
 }
 
-/* Seven fortune types in the header: a scrollable second row on narrower screens */
-.mast nav { gap: clamp(14px, 1.7vw, 34px); font-size: 15px; }
-.mast nav a { white-space: nowrap; flex-shrink: 0; }
+/* Header: links in a row on wide screens, a menu button with an icon grid below 1100px */
+.mast nav { gap: clamp(14px, 1.6vw, 30px); font-size: 15px; }
+.mast nav a { white-space: nowrap; }
+.mast-tools { display: flex; align-items: center; gap: 8px; }
+.mast .menu-btn { display: none; }
 @media (max-width: 1100px) {
-  .mast > div { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; }
-  .mast nav {
-    order: 3; width: 100%; overflow-x: auto; gap: 22px; scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
-  }
-  .mast nav::-webkit-scrollbar { display: none; }
+  .mast nav { display: none; }
+  .mast .menu-btn { display: flex; width: auto; padding: 0 16px; background: #e9bf7324; color: #ffe2a4; }
+  .mast .menu-btn span { display: inline; }
 }
+.menu-sheet {
+  position: absolute; inset: 100% 0 auto; height: 100dvh; padding-top: 1px;
+  background: #05020fc7; animation: menu-fade .18s ease-out;
+}
+.menu-sheet ul {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  max-height: calc(100dvh - 80px - env(safe-area-inset-top)); overflow-y: auto;
+  padding: 16px 4% 20px; background: #130c21;
+  border-bottom: 1px solid #dfb86f66; border-radius: 0 0 24px 24px;
+  animation: menu-drop .22s ease-out;
+}
+.menu-sheet a {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px;
+  border: 1px solid #e7be7938; border-radius: 16px; font-size: 17px; color: #f7eeff;
+  background: linear-gradient(150deg, #30203d, #1b1230);
+}
+.menu-sheet svg { width: 30px; height: 30px; flex: none; color: #f7cb80; }
+.menu-sheet a:active { background: #40294f; }
+.menu-sheet a[aria-current] { border-color: #f0c777; background: linear-gradient(150deg, #5b3d2a, #35223f); }
+.menu-sheet a[aria-current]::after { content: none; }
+@keyframes menu-fade { from { opacity: 0; } }
+@keyframes menu-drop { from { transform: translateY(-14px); } }
 @media (max-width: 760px) {
-  .mast > div { height: auto; padding-top: 8px; }
-  .mast nav { gap: 18px; font-size: 14px; }
-  .mast nav a { padding: 10px 0 12px; }
+  .menu-sheet ul { grid-template-columns: 1fr 1fr; }
 }
 
 /* Other fortune types on the home page */
-.more-links { grid-template-columns: repeat(5, 1fr); }
+.more-links { grid-template-columns: repeat(6, 1fr); }
 .more-links a { text-align: center; }
+@media (max-width: 980px) {
+  .more-links { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 760px) {
   .more-links { grid-template-columns: 1fr 1fr; }
+  .more-links a:last-child { grid-column: auto; }
 }
+
+/* Crystal ball. The WebGL ball, particles and rotations are driven from CrystalStage's loop. */
+.crystal {
+  --b: min(72vw, clamp(270px, 46svh, 410px));
+  position: relative; isolation: isolate; overflow-x: clip;
+  margin-inline: -16px; padding-block: calc(var(--b) * .19) 6px;
+}
+.crystal-aura, .crystal-rays, .crystal-ring, .crystal-wave, .crystal-flash {
+  position: absolute; left: 50%; top: calc(var(--b) * .69); pointer-events: none; border-radius: 50%;
+}
+.crystal-aura {
+  width: calc(var(--b) * 2.3); height: calc(var(--b) * 2.3); margin: calc(var(--b) * -1.15);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 42%, transparent), color-mix(in srgb, var(--tone) 12%, transparent) 55%, transparent);
+}
+.crystal-rays {
+  width: calc(var(--b) * 2.5); height: calc(var(--b) * 2.5); margin: calc(var(--b) * -1.25); opacity: 0; will-change: transform, opacity;
+  background: repeating-conic-gradient(from 0deg, transparent 0 5deg, var(--tone) 8deg 9deg, transparent 13deg 19deg, #fff6d8 21deg, transparent 23deg 30deg);
+  mask-image: radial-gradient(closest-side, #0000 36%, #000a 42%, transparent 96%);
+}
+.crystal-ring { width: calc(var(--b) * 1.34); height: calc(var(--b) * 1.34); margin: calc(var(--b) * -.67); opacity: .42; will-change: transform; }
+.crystal-body { position: relative; width: var(--b); margin-inline: auto; }
+.crystal-floor {
+  position: absolute; inset: auto -30% -3%; height: 16%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 60%, transparent), #6d3fc433 55%, transparent);
+}
+.crystal-orb {
+  position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 50% 62%, #6d3fc4 0, #3a1a80 38%, #1a0a45 70%, #0a0420 100%);
+}
+.crystal-orb.holdable { cursor: pointer; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.crystal-orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.crystal[data-gl="on"] .crystal-orb { background: none; }
+.crystal-answer { position: absolute; inset: 0; display: grid; place-items: center; }
+.crystal-answer p {
+  text-align: center; white-space: nowrap; font-weight: 700; line-height: 1.6; color: #fffaf0;
+  font-size: calc(var(--b) * .12);
+  text-shadow: 0 0 5px #12042ccc, 0 0 18px var(--tone), 0 0 40px var(--tone), 0 2px 8px #12042c;
+}
+.crystal-answer span { display: block; }
+.crystal-stand { position: relative; display: block; width: 110%; max-width: none; margin: -42% -5% 0; pointer-events: none; }
+.crystal-motes { position: absolute; inset: -110px 0 auto; width: 100%; height: calc(100% + 220px); pointer-events: none; }
+.crystal-wave {
+  width: var(--b); height: var(--b); margin: calc(var(--b) * -.5); border: 3px solid var(--tone);
+  opacity: 0; animation: crystal-wave 1.3s cubic-bezier(.1,.7,.3,1);
+}
+.crystal-wave.late { animation-delay: .22s; border-width: 1.5px; border-color: #fff4d0; }
+.crystal-flash {
+  width: calc(var(--b) * 3); height: calc(var(--b) * 3); margin: calc(var(--b) * -1.5); opacity: 0;
+  background: radial-gradient(closest-side, #fff, color-mix(in srgb, var(--tone) 70%, transparent) 30%, transparent);
+  animation: crystal-flash .9s ease-out;
+}
+@keyframes crystal-wave { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(2.7); } }
+@keyframes crystal-flash { from { opacity: .95; transform: scale(.5); } to { opacity: 0; transform: scale(1.15); } }
+
+/* shown only when WebGL is unavailable */
+.crystal-mist { display: none; position: absolute; inset: 0; }
+.crystal[data-gl="off"] .crystal-mist { display: block; }
+.crystal[data-gl="off"] .crystal-orb { box-shadow: inset 0 0 34px 8px #0b032bd9, inset 0 0 0 1.5px #d8c2ff59; }
+.crystal-mist i { position: absolute; inset: -18%; animation: crystal-spin 14s linear infinite; }
+.crystal-mist i:nth-child(1) { background: radial-gradient(ellipse 34% 20% at 34% 38%, #d9c2ff8c, transparent), radial-gradient(ellipse 30% 16% at 66% 70%, #8fb8ff66, transparent); }
+.crystal-mist i:nth-child(2) { background: radial-gradient(ellipse 22% 34% at 68% 36%, #f3b6ff61, transparent), radial-gradient(ellipse 36% 15% at 38% 72%, #b08cff80, transparent); animation-duration: 21s; animation-direction: reverse; }
+.crystal-mist i:nth-child(3) { background: radial-gradient(ellipse 16% 28% at 28% 58%, #ffe3a83d, transparent), radial-gradient(ellipse 26% 14% at 60% 26%, #cdb4ff66, transparent); animation-duration: 10s; }
+@keyframes crystal-spin { to { transform: rotate(360deg); } }
+@media (min-width: 640px) { .crystal { margin-inline: -24px; } }
